@@ -9,7 +9,11 @@ Số liệu tính trên pre-label gốc `data/lo<n>/prelabel.json`, chỉ xét b
   - lo4 · `L-SIZE`: Car bị thu nhỏ về hệ số 0,82.
   - lo1 · `L-XY`: cả lô lệch ngang 0,40 m.
   - lo3 · `L-YAW`: Cyclist bị quay ngược.
-- **lo6 đã xác nhận và sửa:** P1 mở 4 box, cả 4 cao hơn vật thể. Hạ cả lô `dz −0,44 m` thì đáy Car về +0,08 m và script hết cảnh báo. lo1, lo3, lo4 đang chờ mở box ở vòng 2.
+- **lo6, lo3, lo4 đã xác nhận và sửa:**
+  - lo6: P1 mở 4 box, cả 4 cao hơn vật thể (E2). Hạ cả lô `dz −0,44 m` (`lo6_fixed.json`) thì đáy Car về +0,08 m và script hết cảnh báo.
+  - lo3: P3 mở 3 Cyclist trên CVAT và camera (`s05f12:p4`, `s03f45:p2`, `s03f45:p34`), cả 3 đều ngược 180° (E1); xoay Cyclist `dyaw +3,1416` (`lo3_fixed.json`) đưa `cyclist_reversed_vs_car` từ 0,89 về 0,11 và `lane_share_cyclist` từ 0,85 về 0,15. Ngoài ra 1 box ngẫu nhiên (`s03f14:p1`, Car) là box ma E6 gắn nhầm hàng cây/rào chắn (lỗi lẻ, chưa xóa).
+  - lo4: P3 mở 3 Car trên CVAT (`s04f27:p3`, `s04f27:p10`, `s03f52:p42`), cả 3 đều co nhỏ hơn cụm điểm LiDAR (E3); phóng to Car `scale 1,16 + keep-base` (`lo4_fixed.json`) đưa `scale_car_vs_ref` từ 0,816 về 0,947 và `inside_table_car` từ 0 % lên 53 %. Ngoài ra 1 box ngẫu nhiên (`s02f27:p4`, Pedestrian) là box ma E6 gắn nhầm bụi cây (lỗi lẻ, chưa xóa).
+  - lo1 đang chờ P2 mở box và sửa ở vòng 2.
 - **lo2 và lo5 không có lỗi cả lô.**
 - **Ngoài lỗi cả lô, model có hai điểm yếu lặp trên nhiều lô** (lỗi của model, không làm lô hỏng):
   - vẽ một box Car lên chính xe thu dữ liệu: 30 box ở 5/6 lô;
@@ -55,7 +59,7 @@ Pedestrian (5–14 box/lô), Truck (8, chỉ lo2) và Bus (2, chỉ lo2) quá í
 | lo6 · L-Z | cảm biến | Mọi class cao lên gần như cùng một khoảng (Car +0,52, Cyclist +0,56, Pedestrian đáy −0,85 m so với −1,14 đến −1,73 m ở lô khác), ở mọi khoảng cách. Một độ lệch cố định cho cả lô giống sai calib chiều cao LiDAR. Model không tự sinh lỗi chỉ trên một lô: 5 lô cùng model chỉ lệch 0,03–0,21 m. |
 | lo1 · L-XY | cảm biến | Car (−0,27; +0,24) và Cyclist (−0,16; +0,33) lệch cùng chiều và cùng độ lớn. Một phép dịch chung cho cả lô giống sai calib vị trí LiDAR. Các lô khác lệch 0,04–0,11 m. |
 | lo4 · L-SIZE | quy trình | Chỉ Car bị co (3,54 × 1,49 × 1,27 m, hệ số 0,82), Cyclist bình thường (97 % trong Bảng 4.3). Lỗi gắn với một class giống sai cấu hình kích thước hoặc anchor khi xuất pre-label. |
-| lo3 · L-YAW | quy trình | Chỉ Cyclist quay ngược (8/9 ngược Car bên cạnh), Car bình thường (lane_share 0,38, giống lô khác). Lỗi gắn với một class giống sai quy ước hướng khi chuyển định dạng. Chờ xác nhận bằng camera. |
+| lo3 · L-YAW | quy trình | Chỉ Cyclist quay ngược (8/9 ngược Car bên cạnh), Car bình thường (lane_share 0,38, giống lô khác). Lỗi gắn với một class giống sai quy ước hướng khi chuyển định dạng. P3 đã xác nhận bằng camera trên 3/3 Cyclist (`s05f12:p4`, `s03f45:p2`, `s03f45:p34`) đều ngược 180°. |
 | Mọi lô · box trên xe mình | model | 30 box ở 5/6 lô, cùng kiểu với Day 24 (18/18 frame). Model không lọc điểm của chính xe. |
 | lo1, lo4, lo5 · Cyclist gần lơ lửng | model | +0,40–0,53 m ở dưới 30 m trên ba lô, nên không phải lỗi của một lô. |
 
@@ -72,7 +76,7 @@ Tham chiếu Day 24 của nhóm (`gold_report.md`, `decision.md`, `script_report
 
 ## 5. Chưa xem
 
-- **lo1, lo3, lo4 chưa mở box** khi viết bản này, mới có bằng chứng script. Đặc biệt lo3 phải xem camera ít nhất 2 Cyclist.
+- **lo1 chưa mở box** khi viết bản này, mới có bằng chứng script (lo3, lo4, lo6 đã mở ở vòng 2 và đang chờ xác minh vòng 3).
 - **30 box trên xe mình** mới đếm bằng script (tâm < 2,5 m), chưa mở box nào để xác nhận, nên chưa xóa khỏi tệp sửa.
 - **Hướng của Car khi cả lô cùng quay π:** script không đo được, vì Car so với Car lân cận không thấy khác.
 - **Pedestrian, Truck, Bus:** quá ít box để đánh giá theo lô.
