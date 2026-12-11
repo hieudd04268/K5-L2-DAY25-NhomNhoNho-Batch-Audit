@@ -162,9 +162,9 @@
     "flag": false,
     "type": "L-NONE",
     "evidence": {
-      "median_base_car": -1.62,
-      "n_car": 123,
-      "base_minus_ground_car": 0.143,
+      "median_base_car": -1.623,
+      "n_car": 122,
+      "base_minus_ground_car": 0.142,
       "median_base_cyclist": -1.583,
       "n_cyclist": 49,
       "base_minus_ground_cyclist": 0.026,
@@ -172,12 +172,12 @@
       "n_pedestrian": 10,
       "base_minus_ground_pedestrian": 0.494,
       "median_lwh_car": [
-        4.12,
+        4.11,
         1.74,
-        1.5
+        1.51
       ],
-      "scale_car_vs_ref": 0.956,
-      "inside_table_car": 0.69,
+      "scale_car_vs_ref": 0.957,
+      "inside_table_car": 0.7,
       "inside_table_cyclist": 0.94,
       "shift_xy_m": [
         -0.09,
