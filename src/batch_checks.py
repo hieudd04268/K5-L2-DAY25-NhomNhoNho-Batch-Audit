@@ -108,23 +108,187 @@ def rule_points(box, ctx):
 
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
+#
+# Thresholds below come from audit_plan.md and were checked against the six lots of this
+# pre-label model (numbers in ket-qua/script_note.md). "Normal" values are the medians of the
+# lots that no rule flags; a lot is flagged only when it sits clearly outside them.
+
+MIN_BOXES = 20          # a class needs this many boxes in the lot before a lot rule judges it
+# Natural offset of the model: median (box base - local ground) per class on unflagged lots
+NORMAL_BASE_GROUND = {"Car": 0.08, "Cyclist": 0.12}
+BASE_GROUND_TOL = 0.25  # flag L-Z when the median offset moves more than this from normal
+# Typical Car size (l, w, h) on README VF labels, and what this model gives on unflagged lots
+REF_SIZE_CAR = (4.42, 1.80, 1.55)
+MODEL_SIZE_CAR = (4.03, 1.73, 1.50)
+SCALE_RANGE = (0.87, 1.10)   # geometric-mean Car size / REF_SIZE_CAR outside this -> L-SIZE
+MIN_INSIDE_TABLE = 0.30      # share of a class inside Table 4.3 below this -> L-SIZE
+XY_TOL = 0.20                # fitted planar shift (m) above this -> L-XY
+CYC_FLIP_MAX = 0.70          # share of Cyclists reversed vs nearest parallel Car (<= 8 m)
+LANE_MAX = {"Car": 0.60, "Cyclist": 0.75}  # share following the "wrong" lane convention
+
+
+def median3(values):
+    return round(statistics.median(values), 3)
+
+
+def yaw_diff(a, b):
+    """Absolute heading difference in radians, 0..pi (pi = opposite direction)."""
+    return abs((a - b + math.pi) % math.tau - math.pi)
+
+
 def batch_rule_base(lot, ctx):
-    """Example: median box base per class against REF_BASE. Threshold 0.25 m is a placeholder."""
-    evidence, flag = {}, False
+    """L-Z: median (box base - ground around the box) per class, against the model's normal offset.
+
+    Also reports the median base against README REF_BASE. Ground comes from the LiDAR ring around
+    each box, so a lot driving uphill does not fool the rule the way a fixed reference would.
+    """
+    evidence, flag, shifts = {}, False, []
     for cls, ref in REF_BASE.items():
-        values = [base(b) for b in lot if b["label"] == cls]
-        if len(values) < 5:
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < 5:
             continue
-        median = round(statistics.median(values), 3)
-        evidence[f"median_base_{cls.lower()}"] = median
-        evidence[f"n_{cls.lower()}"] = len(values)
-        if abs(median - ref) > 0.25:
+        evidence[f"median_base_{cls.lower()}"] = median3(base(b) for b in group)
+        evidence[f"n_{cls.lower()}"] = len(group)
+        offsets = [base(b) - g for b in group if (g := ctx.ground_z(b)) is not None]
+        if len(offsets) < 10:
+            continue
+        offset = median3(offsets)
+        evidence[f"base_minus_ground_{cls.lower()}"] = offset
+        # Only Car and Cyclist have enough boxes per lot to judge; the rest stay as evidence.
+        normal = NORMAL_BASE_GROUND.get(cls)
+        if normal is not None and abs(offset - normal) > BASE_GROUND_TOL:
             flag = True
             evidence[f"ref_{cls.lower()}"] = ref
+            evidence[f"normal_base_minus_ground_{cls.lower()}"] = normal
+            shifts.append(normal - offset)
+    if flag:
+        evidence["goi_y_dz"] = round(statistics.median(shifts), 2)
     return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+def batch_rule_size(lot, ctx):
+    """L-SIZE: Car size scale vs reference, and the share of each class inside Table 4.3."""
+    evidence, flag = {}, False
+    cars = [b for b in lot if b["label"] == "Car"]
+    if len(cars) >= MIN_BOXES:
+        med = [statistics.median(b[k] for b in cars) for k in "lwh"]
+        scale = math.prod(m / r for m, r in zip(med, REF_SIZE_CAR)) ** (1 / 3)
+        evidence.update({"median_lwh_car": [round(m, 2) for m in med], "scale_car_vs_ref": round(scale, 3)})
+        if not SCALE_RANGE[0] <= scale <= SCALE_RANGE[1]:
+            flag = True
+            evidence["goi_y_scale_car_lwh"] = [round(n / m, 2) for n, m in zip(MODEL_SIZE_CAR, med)]
+    for cls, bounds in SIZES.items():
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < MIN_BOXES:
+            continue
+        inside = sum(all(lo <= b[k] <= hi for k, (lo, hi) in zip("lwh", bounds)) for b in group) / len(group)
+        evidence[f"inside_table_{cls.lower()}"] = round(inside, 2)
+        if inside < MIN_INSIDE_TABLE:
+            flag = True
+    return {"flag": flag, "type": "L-SIZE" if flag else "L-NONE", "evidence": evidence}
+
+
+def object_offset(box, ctx):
+    """Centre of the object's LiDAR points minus the box centre (x, y), or None if too few points.
+
+    Looks 0.5 m beyond the box on each side so a shifted box still catches its object, and drops
+    points within 0.3 m of the ground.
+    """
+    pts = ctx.points_in(dict(box, l=box["l"] + 1.0, w=box["w"] + 1.0, h=box["h"] + 0.6))
+    ground = ctx.ground_z(box)
+    pts = pts[pts[:, 2] > (ground if ground is not None else base(box)) + 0.3]
+    if len(pts) < 10:
+        return None
+    return float(pts[:, 0].mean()) - box["x"], float(pts[:, 1].mean()) - box["y"]
+
+
+def fit_shift(boxes, ctx):
+    """Least-squares fit offset = (sx, sy) + k * (unit vector towards the sensor).
+
+    LiDAR only sees the near side of an object, so its points sit closer to the sensor than the
+    box centre; the k term soaks that up and (sx, sy) is the shift shared by the whole lot.
+    """
+    rows, target = [], []
+    for b in boxes:
+        off = object_offset(b, ctx)
+        r = math.hypot(b["x"], b["y"])
+        if off is None or r < 1.0:
+            continue
+        rows += [[1.0, 0.0, -b["x"] / r], [0.0, 1.0, -b["y"] / r]]
+        target += list(off)
+    if len(rows) < 2 * MIN_BOXES:
+        return None
+    sx, sy, _ = np.linalg.lstsq(np.array(rows), np.array(target), rcond=None)[0]
+    return float(sx), float(sy), len(rows) // 2
+
+
+def batch_rule_xy(lot, ctx):
+    """L-XY: planar shift shared by Car and Cyclist boxes, measured against their LiDAR points."""
+    evidence = {}
+    fit = fit_shift([b for b in lot if b["label"] in ("Car", "Cyclist")], ctx)
+    if fit is None:
+        return {"flag": False, "type": "L-NONE", "evidence": evidence}
+    sx, sy, n = fit
+    evidence.update({"shift_xy_m": [round(sx, 2), round(sy, 2)], "shift_m": round(math.hypot(sx, sy), 2),
+                     "n_fit": n})
+    for cls in ("Car", "Cyclist"):
+        part = fit_shift([b for b in lot if b["label"] == cls], ctx)
+        if part:
+            evidence[f"shift_xy_{cls.lower()}"] = [round(part[0], 2), round(part[1], 2)]
+    flag = math.hypot(sx, sy) > XY_TOL
+    if flag:
+        evidence["goi_y_dx_dy"] = [round(sx, 2), round(sy, 2)]
+    return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
+
+
+def lane_share(boxes):
+    """Share of boxes running along x (|cos yaw| > 0.8, |y| > 2 m) with y * cos(yaw) > 0.
+
+    Traffic on one side of the road goes one way, so this share is stable for a model; a class
+    whose yaw was turned by pi moves it to 1 - share.
+    """
+    along = [b for b in boxes if abs(math.cos(b["yaw"])) > 0.8 and abs(b["y"]) > 2]
+    if not along:
+        return None, 0
+    return sum(b["y"] * math.cos(b["yaw"]) > 0 for b in along) / len(along), len(along)
+
+
+def batch_rule_yaw(lot, ctx):
+    """L-YAW: Cyclists reversed against nearby parallel Cars, and each class against lane direction.
+
+    A reversed heading is only a sign: confirm on at least 2 camera views before fixing.
+    """
+    evidence, flag, classes = {}, False, []
+    pairs = flips = 0
+    for b in lot:
+        if b["label"] != "Cyclist":
+            continue
+        cars = [o for o in ctx.neighbors(b, 8.0) if o["label"] == "Car"
+                and min(yaw_diff(o["yaw"], b["yaw"]), math.pi - yaw_diff(o["yaw"], b["yaw"])) < math.radians(30)]
+        if not cars:
+            continue
+        car = min(cars, key=lambda o: math.hypot(o["x"] - b["x"], o["y"] - b["y"]))
+        pairs += 1
+        flips += yaw_diff(b["yaw"], car["yaw"]) > math.radians(135)
+    if pairs:
+        evidence.update({"cyclist_reversed_vs_car": round(flips / pairs, 2), "n_pairs": pairs})
+    if pairs >= 8 and flips / pairs > CYC_FLIP_MAX:
+        flag = True
+        classes.append("Cyclist")
+    for cls, limit in LANE_MAX.items():
+        share, n = lane_share([b for b in lot if b["label"] == cls])
+        if share is None:
+            continue
+        evidence[f"lane_share_{cls.lower()}"] = round(share, 2)
+        evidence[f"n_lane_{cls.lower()}"] = n
+        if n >= (15 if cls == "Cyclist" else 30) and share > limit:
+            flag = True
+            if cls not in classes:
+                classes.append(cls)
+    if flag:
+        evidence["lop_nghi_nguoc"] = classes
+        evidence["goi_y_dyaw"] = round(math.pi, 4)
+    return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
 
 
 def read_lot(path):
@@ -184,15 +348,17 @@ def run(lots):
             for rule_name, rule in box_rules:
                 flags.extend((name, box["frame"], box["box_id"], box["label"], code, rule_name)
                              for code in rule(box, ctx))
-        entries = []
+        entries, measured = [], {}
         for rule_name, rule in lot_rules:
             result = rule(boxes, ctx)
             if result.get("type") not in LOT_TYPES or not isinstance(result.get("evidence", {}), dict):
                 raise ValueError(f"{rule_name} trả type ngoài {LOT_TYPES} hoặc evidence không phải dict")
+            measured.update(result.get("evidence", {}))
             if result.get("flag"):
                 entries.append({"lot": name, "flag": True, "type": result["type"],
                                 "evidence": result.get("evidence", {}), "rule": rule_name})
-        report.extend(entries or [{"lot": name, "flag": False, "type": "L-NONE", "evidence": {}}])
+        # An unflagged lot keeps every measurement, so the report can compare it with the flagged ones.
+        report.extend(entries or [{"lot": name, "flag": False, "type": "L-NONE", "evidence": measured}])
         table.extend(class_table(name, boxes))
     return report, flags, table
 
