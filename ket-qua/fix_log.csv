@@ -1,0 +1,2 @@
+﻿lot,scope,class,param,value,reason,n_boxes,before,after,rechecked
+lo6,cả lô,tất cả,dz,-0.44,"L-Z: đáy Car cao hơn mặt đất +0,52 m (n=128), Cyclist +0,56 m (n=59); các lô khác 0,03–0,21 m; xác nhận: s01f43:p10, s03f57:p16, s01f43:p7, s05f41:p6",192,base_minus_ground_car 0.518; base_minus_ground_cyclist 0.555,base_minus_ground_car 0.078; base_minus_ground_cyclist 0.115,CHƯA: cần mở 2 box vòng 3
