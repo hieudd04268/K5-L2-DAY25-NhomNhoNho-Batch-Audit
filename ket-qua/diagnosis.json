@@ -1,0 +1,83 @@
+{
+  "group": "NhomNhoNho",
+  "lots": {
+    "lo1": {
+      "flag": true,
+      "type": "L-XY",
+      "scope": "Car, Cyclist",
+      "fix": {
+        "dx": -0.29,
+        "dy": 0.28
+      },
+      "evidence": "NHÁP, chờ vòng 2: tâm điểm LiDAR lệch tâm box (-0,29; +0,28) = 0,40 m (n=192), Car (-0,27; +0,24) và Cyclist (-0,16; +0,33) cùng chiều; 5 lô còn lại 0,04-0,11 m; thử sửa: còn 0,11 m",
+      "verdict": "Hold",
+      "root_cause": "cảm biến",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo2": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "NHÁP, chờ vòng 2: không chỉ số nào vượt ngưỡng: đáy Car - mặt đất +0,08 m, hệ số kích thước Car 1,00, dịch ngang 0,04 m, Cyclist ngược 0/3; khác các lô còn lại: 19 box/frame (lô khác 28-36), không có pp_score",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo3": {
+      "flag": true,
+      "type": "L-YAW",
+      "scope": "Cyclist",
+      "fix": {
+        "dyaw": 3.1416
+      },
+      "evidence": "NHÁP, chờ vòng 2 và camera: 8/9 Cyclist ngược > 135° so với Car song song gần nhất trong 8 m (lô khác 0-0,50); 17/20 Cyclist theo chiều làn ngược (lô khác 0,08-0,51); Car bình thường (0,38); thử sửa: Cyclist ngược còn 0,11",
+      "verdict": "Hold",
+      "root_cause": "quy trình",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {
+        "scale_l": 1.16,
+        "scale_w": 1.16,
+        "scale_h": 1.16,
+        "keep_base": true
+      },
+      "evidence": "NHÁP, chờ vòng 2: trung vị Car 3,54 x 1,49 x 1,27 m, hệ số 0,816 so với chuẩn 4,42 x 1,80 x 1,55 (lô khác 0,94-1,00); 0 % Car trong Bảng 4.3 (lô khác 51-69 %); Cyclist bình thường (97 % trong Bảng 4.3); thử sửa: hệ số 0,947, 53 % Car trong Bảng 4.3",
+      "verdict": "Hold",
+      "root_cause": "quy trình",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "NHÁP, chờ vòng 2-3: không chỉ số nào vượt ngưỡng: đáy Car - mặt đất +0,14 m, Cyclist +0,03 m, hệ số Car 0,956, dịch ngang 0,11 m, Cyclist ngược 0,31; Pedestrian đáy +0,49 m nhưng chỉ 10 box, lệch cả hai chiều (lỗi lẻ, ghi phiếu)",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "tất cả class",
+      "fix": {
+        "dz": -0.44
+      },
+      "evidence": "Đáy box - mặt đất LiDAR: Car +0,52 m (n=128), Cyclist +0,56 m (n=59), 5 lô còn lại 0,03-0,21 m; đáy Car -1,23 m so với chuẩn -1,74 m; P1 mở 4 box trong CVAT (s01f43:p10, s03f57:p16, s01f43:p7, s05f41:p6), 4/4 cao hơn vật thể (E2); sau dz -0,44: Car +0,08 m, Cyclist +0,12 m, script hết cảnh báo",
+      "verdict": "Release",
+      "root_cause": "cảm biến",
+      "opened": 4,
+      "final_file": "lo6_fixed.json"
+    }
+  }
+}

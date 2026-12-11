@@ -42,3 +42,14 @@ Chỉ đưa tệp vào `ket-qua/` sau khi mở box xác nhận ở T4.
 
   Không luật nào vượt ngưỡng, nên script ghi L-NONE. Cần mở 4 box ngẫu nhiên như kế hoạch để chắc lô này không có kiểu lỗi khác (L-OTHER), ví dụ thiếu box hàng loạt.
 - **Độ dịch L-XY đo bằng tâm điểm LiDAR** nên nhiễu với vật ở xa, ít điểm. Sau khi sửa lo1 vẫn còn 0,11 m, ngang mức các lô khác. Cần mở 2–3 box Car ở gần để xác nhận chiều dịch trước khi sửa.
+
+## Dùng AI
+
+P1 dùng Claude để gợi ý các luật đo cả lô và ngưỡng, và soạn nháp ghi chú này. Chỉ đưa số liệu nhãn (tọa độ, kích thước, số điểm LiDAR đếm được), không đưa ảnh camera hay dữ liệu VF.
+
+Cách nhóm kiểm lại các luật AI gợi ý:
+1. Chạy script trên cả 6 lô. So từng chỉ số của mỗi lô với 5 lô còn lại, không chỉ với số chuẩn README.
+2. Chạy test của repo (`python -m unittest tests.test_tools`) để chắc luật mới không cảnh báo nhầm trên 5 lô sạch của dữ liệu giả.
+3. Áp phép sửa trên bản nháp trong `local/`, chạy lại script để chắc cảnh báo hết mà chỉ số không xấu đi. Từ bước này nhóm chọn `--keep-base` cho lo4.
+4. Mở box trong CVAT để xác nhận trước khi sửa thật: lo6 4/4 box E2 (P1). Các lô khác xem `audit_log.csv`.
+5. Bỏ cảnh báo L-Z do Pedestrian ở lo5, vì chỉ có 10 box và lệch cả hai chiều.
