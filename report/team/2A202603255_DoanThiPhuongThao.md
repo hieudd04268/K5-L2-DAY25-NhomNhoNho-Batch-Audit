@@ -154,7 +154,7 @@ Chọn **Hold** và giữ Hold đến khi nộp. Kiểm tra đủ 7 box của l�
 | [audit_log.csv](../../ket-qua/audit_log.csv), [fix_log.csv](../../ket-qua/fix_log.csv), [batch_report_sau_sua.json](../../ket-qua/batch_report_sau_sua.json) | Mẫu audit và kết quả sửa |
 | [diagnosis.json](../../ket-qua/diagnosis.json), [decision.md](../../ket-qua/decision.md), [qc.csv](../../ket-qua/qc.csv) | Chẩn đoán, quyết định và QC |
 
-Theo bản hồ sơ nhóm được đối chiếu, đã sử dụng 22/40 lượt audit; P2 chưa có lượt nào được ghi `opened=Y`. Báo cáo sau sửa còn cờ L-XY ở lo1, các lô còn lại L-NONE. Nhóm có các tệp sửa lo3, lo4, lo5, lo6; 60 mẫu QC đã được rút nhưng chưa điền kết quả. Do đó, các quyết định trong báo cáo cá nhân là đề xuất dựa trên bằng chứng hiện có, không thay thế kết quả QC hoặc phán quyết cuối của nhóm.
+Theo bản hồ sơ nhóm chốt tại `lock-d25`, cả nhóm đã sử dụng 24/40 lượt audit (dư 16 lượt so với hạn mức 40). Sau khi em đẩy `lo1_fixed.json` và `lo2_fixed.json`, báo cáo sau sửa (`batch_report_sau_sua.json`) hết toàn bộ cảnh báo cấp lô trên cả 6/6 lô; P3 đã xác minh vòng 3 `lo1` (2/2 OK) và nhóm đã hoàn tất 60/60 mẫu QC (có đối chiếu ảnh camera cho các box nghi vấn) để chốt **Release** cho cả 6 lô. Các nhận xét ở mục 4–5 là ghi chép trung thực theo thời điểm viết trước khi chốt QC cuối của nhóm.
 
 **Tự đánh giá:** Em hoàn thành phần chuẩn bị dữ liệu, chạy và tích hợp script T3, phân tích vòng 1, tạo task và sửa thử lo1. Phần kiểm tra trực tiếp vòng 2–3 vẫn chưa hoàn tất. Bài học quan trọng là không đồng nhất cảnh báo script với lỗi đã xác nhận và không áp dụng sửa hàng loạt khi chưa có bằng chứng cùng chiều. Em cần cải thiện thao tác tìm box theo frame và `pp_id`, đối chiếu camera và cập nhật nhật ký đúng thời điểm.
 

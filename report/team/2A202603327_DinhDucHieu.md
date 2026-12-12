@@ -46,8 +46,8 @@
 | Một box tôi định giữ nguyên nhưng xem kỹ lại phải sửa | `lo5:s02f33:p12` (Car, 30 m, 137 điểm) | Rút ngẫu nhiên để xác minh, tưởng sẽ OK; mở ra thấy đáy cao hơn mặt đất 0,33 m, vượt ngưỡng 0,3 m | Sửa `dz −0,33` chỉ box này, ghi mức `nhe` |
 
 **Một điều tôi đổi hoặc vẫn còn phân vân sau khi tự đối chiếu:**
-- `lo1` phải giữ Hold vì cả nhóm chưa mở box nào trong CVAT để xác nhận `L-XY`. Là người duyệt ngân sách, đáng lẽ tôi nên dành 2 lượt dự phòng cho `lo1` ngay khi thấy vòng 2 chưa mở box.
-- `<Cập nhật sau khi Coach công bố đáp án ở T7>`
+- Ban đầu nhóm dự kiến giữ `lo1` ở trạng thái `Hold` vì vòng 2 chưa mở box; sau khi P2 hoàn tất `lo1_fixed.json` (`dx −0,29; dy +0,28`), P3 xác minh 2/2 box vòng 3 (`s04f15:p22` từ 200 tăng lên 909 điểm, `s03f49:p26` đạt `OK`) và nhóm hoàn tất 60/60 QC (kèm đối chiếu camera cho 8 box nghi vấn), cả 6 lô đều đủ cơ sở chốt **Release** ở `lock-d25` với ngân sách 24/40 lượt.
+- Điểm rút kinh nghiệm khi tự đối chiếu: ở T6 nếu chỉ đo bằng LiDAR sẽ dễ nhầm box ma nhiều điểm (thân cây/hàng rào/cột đèn) thành `E2` hoặc `OK` và bỏ sót `Bus` gắn nhầm `Car` (`lo1:s05f39:p32`); đối chiếu ảnh camera là bước bắt buộc.
 
 ## 3. Exit ticket
 

@@ -29,8 +29,8 @@
 | Một cảnh báo của script mà tôi cho là nhầm | Pedestrian `lo5` có đáy +0,49 m không phải lỗi cả lô | Chỉ có 10 box, lệch cả hai chiều (lỗi lẻ), trong khi Car (+0,14 m) và Cyclist (+0,03 m) cùng lô bình thường | Không chạy phép sửa cả lô cho `lo5`, chỉ ghi nhận ở mục lỗi lẻ / báo cáo lỗi model |
 | Một box tôi định giữ nguyên nhưng xem kỹ lại phải sửa | `lo3:s03f14:p1` (Car) và `lo4:s02f27:p4` (Pedestrian) là box ma `E6` | Rút ngẫu nhiên kiểm tra, mở CVAT + camera thấy không có vật thật (gắn nhầm hàng cây/rào chắn và bụi cây) | Ghi mã `E6` (`scope=le`) vào `audit_log.csv` và cảnh báo cho đội model |
 
-**Một điều tôi đổi hoặc vẫn còn phân vân sau khi tự đối chiếu (điền sau T7):**
-- `[Cập nhật sau khi Coach công bố đáp án ở T7]`
+**Một điều tôi đổi hoặc vẫn còn phân vân sau khi tự đối chiếu (sau QC camera T6):**
+- Khi mới kiểm 34 box QC của `lo1, lo2, lo5, lo6` bằng số đo LiDAR thuần (`points_in`, `ground_z`), tôi đánh giá một số box là lệch đáy `E2` hoặc `OK`; nhưng khi chiếu khung 3D lên ảnh camera thì phát hiện 5 box là box ma `E6` (gắn vào thân cây, bãi cỏ, cột đèn, hàng rào) và 1 box `lo1:s05f39:p32` thực tế là `Bus` bị gắn nhầm `Car` (`E4`). Điều đó cho thấy chỉ dựa vào điểm LiDAR là không đủ để phân biệt box ma/sai class — bắt buộc phải đối chiếu ảnh camera. Còn băn khoăn duy nhất là ở `lo3` có 6/8 box QC bị `E6` nặng (hàng cây/xe ego), nhưng nhóm vẫn giữ `Release` theo luật rubric vì lỗi cả lô `L-YAW` đã sửa sạch và `E6` là lỗi tự nhiên của model lặp trên nhiều lô.
 
 ## 3. Exit ticket
 
