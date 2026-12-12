@@ -10,7 +10,7 @@ Frame Day 24 đã đo: s01f18 (lô L4 của nhóm ở Day 24) · pre-label: `loc
 
 Vẽ mới toàn bộ tốn 1 × số box = 13. Sửa pre-label tốn 8,7, nên tiết kiệm được 13 − 8,7 = 4,3 công (33 %). Phần lớn công sửa đến từ việc xóa 19 box ma (5,7 trên tổng 8,7). Tiết kiệm ít vì model vẽ dư nhiều.
 
-Một lỗi `checks.py` bắt được: box ma ít điểm LiDAR (`E6`) và box sai độ cao đáy (`E2`) so với mặt đất. Một lỗi nó bỏ sót: box Cyclist gắn nhầm lên Pedestrian/Bus có đủ điểm LiDAR (ví dụ `p13`, `p20`, `p28` ở bảng dưới) và box ngược hướng 180° (`E1`).
+Một lỗi `checks.py` Day 24 bắt được: đáy lệch mặt đất > 0,3 m (`R_DAY` → E2, recall 93,3 % ở Day 24) và box ma ít điểm (`R_PTS` < 5 điểm → E6) hoặc trùng hộp (`R_DUP`). Một lỗi nó bỏ sót: box ma/nhầm class vẫn đủ ≥ 5 điểm LiDAR (ví dụ `p13`, `p20`, `p28` gắn Cyclist lên Pedestrian/Car/nhiễu) và quay ngược 180° (`R_AXIS` tính theo modulo 180° nên recall E1 = 0 %).
 
 ## 3 box tôi tin
 
