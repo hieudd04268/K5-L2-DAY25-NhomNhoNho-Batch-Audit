@@ -1,14 +1,14 @@
 # Quyết định cho 6 batch · Nhóm NhomNhoNho
 
-Seed QC: `random.seed("NhomNhoNho")` · lệnh: `python scripts/qc_sample.py draw data --group NhomNhoNho --fixed ket-qua --out ket-qua/qc.csv` · số box: 60 (lo1 9, lo2 11, lo3 8, lo4 10, lo5 11, lo6 11), rút trên tệp cuối (lo6 = `lo6_fixed.json`, các lô khác = pre-label gốc).
+Seed QC: `random.seed("NhomNhoNho")` · lệnh: `python scripts/qc_sample.py draw data --group NhomNhoNho --fixed ket-qua --out ket-qua/qc.csv` · số box: 60 (lo1 9, lo2 11, lo3 8, lo4 10, lo5 11, lo6 11), rút trên tệp cuối (lo3 = `lo3_fixed.json`, lo4 = `lo4_fixed.json`, lo5 = `lo5_fixed.json`, lo6 = `lo6_fixed.json`, lo1 và lo2 = pre-label gốc).
 
 | Batch | Quyết định | Lỗi hàng loạt | Số lỗi `chinh` trong mẫu | Số lỗi `nang` | Nguyên nhân gốc | Số liệu |
 |---|---|---|---|---:|---|---|
-| lo1 | Hold | L-XY (script, chưa mở box) | <QC> | <QC> | cảm biến | Dịch chung (−0,29; +0,28) = 0,40 m, n=192; lô khác 0,04–0,11 m |
-| lo2 | Release | L-NONE | <QC> | <QC> | | Không chỉ số nào vượt ngưỡng; đáy Car +0,08 m, hệ số 1,00, dịch 0,04 m |
-| lo3 | Hold | L-YAW Cyclist (script, chưa mở box/camera) | <QC> | <QC> | quy trình | 8/9 Cyclist ngược Car song song (lô khác 0–0,50); chiều làn 0,85 (lô khác 0,08–0,51) |
-| lo4 | Hold | L-SIZE Car (script, chưa mở box) | <QC> | <QC> | quy trình | Hệ số Car 0,816 (lô khác 0,94–1,00); 0 % Car trong Bảng 4.3 (lô khác 51–69 %) |
-| lo5 | Release | L-NONE | <QC> | <QC> | | Đáy Car +0,14 m, Cyclist +0,03 m, hệ số 0,956, dịch 0,11 m |
+| lo1 | Hold | L-XY (script, chưa mở box) | <QC> | <QC> | cảm biến | Dịch chung (−0,29; +0,28) = 0,40 m, n=192; lô khác 0,04–0,11 m; 0 box mở trong CVAT nên chưa sửa |
+| lo2 | Release | L-NONE | <QC> | <QC> | | Không chỉ số nào vượt ngưỡng; đáy Car +0,08 m, hệ số 1,00, dịch 0,04 m; P3 mở 2/2 box OK |
+| lo3 | Release | L-YAW Cyclist, đã sửa `dyaw 3,1416` trên Cyclist | <QC> | <QC> | quy trình | Trước: 8/9 Cyclist ngược Car song song, chiều làn 0,85; P3 mở 3/3 box E1 (đối chiếu camera); sau sửa: 0,11 / 0,15, script hết cảnh báo |
+| lo4 | Release | L-SIZE Car, đã sửa `scale 1,16` giữ đáy | <QC> | <QC> | quy trình | Trước: hệ số Car 0,816, 0 % trong Bảng 4.3; P3 mở 3/3 box E3; sau sửa: 0,947, 53 %, script hết cảnh báo |
+| lo5 | Release | L-NONE (3 E2 + 1 E6 lẻ, sửa từng box) | <QC> | <QC> | | Đáy Car +0,14 m, Cyclist +0,03 m, hệ số 0,956, dịch 0,11 m; mở 6 box: 4 lỗi lẻ đã sửa/xóa, 2 OK |
 | lo6 | Release | L-Z, đã sửa `dz −0,44` | <QC> | <QC> | cảm biến | Trước: đáy Car +0,52 m, Cyclist +0,56 m; P1 mở 4/4 box E2; sau sửa: +0,08 / +0,12 m, script hết cảnh báo |
 
 Luật quyết định nhóm dùng: giữ luật trong README.
@@ -17,3 +17,9 @@ Luật quyết định nhóm dùng: giữ luật trong README.
 - Lô đã sửa và script hết cảnh báo thì **Release**.
 - Lỗi lặp trên nhiều lô của cùng model (box Car trên chính xe mình ở 5/6 lô, Cyclist gần lơ lửng ở lo1, lo4, lo5) là lỗi model: ghi vào `model_defect_report.md` và TK-3, lô vẫn Release.
 - Nếu QC thấy cùng một lỗi lặp trên nhiều box của một lô thì xét lại lô đó.
+
+## Thay đổi so với bản nháp T5–T6
+
+- lo3, lo4: bản nháp ghi Hold vì lúc đó mới có bằng chứng từ script. Ở vòng 2, P3 mở 3 box trên mỗi lô và xác nhận lỗi cả lô (E1, E3), rồi sửa cả lô. Sau sửa, script hết cảnh báo, nên theo luật trên hai lô chuyển thành **Release**.
+- lo5: P4 và P1 sửa 4 lỗi lẻ từng box. QC rút lại trên `lo5_fixed.json`.
+- Mẫu QC được rút lại bằng cùng seed, trên tệp cuối của lo3, lo4, lo5, lo6. Cột QC (`<QC>`) điền sau khi chấm xong `qc.csv` và chạy `python scripts/qc_sample.py summary ket-qua/qc.csv`.
