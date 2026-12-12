@@ -16,7 +16,7 @@
   - Đã xác minh `lo2` trên CVAT: mở 2 box `s04f12:p19` (Car) và `s01f44:p31` (Cyclist), cả 2 đạt `OK` (`ket-qua/audit_log.csv` dòng 12–13).
   - `lo1` (`s04f15:p22`, `s03f49:p26`): chờ P2 hoàn tất `lo1_fixed.json` để xác minh sau sửa.
 - **T5 · Báo cáo lỗi model & phiếu lỗi:** Đồng bộ `ket-qua/model_defect_report.md` và `ket-qua/tickets/TK-2.md` với bằng chứng CVAT và kết quả sửa `lo3`, `lo4`; theo dõi ngân sách soi trong `ket-qua/audit_log.csv` (16/40 lượt tính đến hiện tại).
-- **T6 · QC (`lo3`, `lo4`):** Đã chấm đủ 18 box trên bản đã sửa (`task 53`, `task 54`) vào `ket-qua/qc.csv`: `lo3` đạt 2/8 OK, 6/8 `E6` (`nang`, gồm 5 box ma hàng cây/mặt đường và 1 box trên xe ego `TK-3`; `qc_sample.py` gợi ý `Rework` do E6 lặp 6/8, không còn lỗi `E1` ngược hướng); `lo4` đạt 4/10 OK, 1 `E3` nhẹ, 1 `E4` chính, 1 `E2` chính, 3 `E6` nặng (`qc_sample.py` gợi ý `Release`).
+- **T6 · QC (`lo3`, `lo4`):** Đã chấm đủ 18 box trên bản đã sửa (`task 53`, `task 54`) vào `ket-qua/qc.csv`: `lo3` đạt 2/8 OK, 6/8 `E6` (`nang`, gồm 5 box ma hàng cây/mặt đường và 1 box trên xe ego `TK-3`; `qc_sample.py` gợi ý `Rework` do E6 lặp 6/8, không còn lỗi `E1` ngược hướng); `lo4` đạt 5/10 OK, 1 `E3` nhẹ, 1 `E4` chính, 1 `E2` chính, 2 `E6` nặng (`qc_sample.py` gợi ý `Release`).
 
 ## 2. Phiếu cá nhân
 

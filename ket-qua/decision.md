@@ -7,7 +7,7 @@ Seed QC: `random.seed("NhomNhoNho")` · lệnh: `python scripts/qc_sample.py dra
 | lo1 | Hold | L-XY (script, chưa mở box) | <QC> | <QC> | cảm biến | Dịch chung (−0,29; +0,28) = 0,40 m, n=192; lô khác 0,04–0,11 m; 0 box mở trong CVAT nên chưa sửa |
 | lo2 | Release | L-NONE | <QC> | <QC> | | Không chỉ số nào vượt ngưỡng; đáy Car +0,08 m, hệ số 1,00, dịch 0,04 m; P3 mở 2/2 box OK |
 | lo3 | Release | L-YAW Cyclist, đã sửa `dyaw 3,1416` trên Cyclist | 0 | 6 | quy trình | Trước: 8/9 Cyclist ngược Car song song; sau sửa hết cảnh báo `L-YAW`; QC 8 box: 2 OK (hết E1), 6 E6 nặng (box ma hàng cây/mặt đường/xe ego) — lỗi tự nhiên của model gặp đa lô, giữ Release theo luật mục 4 |
-| lo4 | Release | L-SIZE Car, đã sửa `scale 1,16` giữ đáy | 2 | 3 | quy trình | Trước: hệ số Car 0,816, 0 % trong Bảng 4.3; sau sửa: 0,947, 53 %, hết cảnh báo; QC 10 box: 4 OK, 1 E3 nhẹ, 2 chính (E2, E4), 3 E6 nặng (30%) → `qc_sample.py` gợi ý Release |
+| lo4 | Release | L-SIZE Car, đã sửa `scale 1,16` giữ đáy | 2 | 2 | quy trình | Trước: hệ số Car 0,816, 0 % trong Bảng 4.3; sau sửa: 0,947, 53 %, hết cảnh báo; QC 10 box: 5 OK, 1 E3 nhẹ, 2 chính (E2, E4), 2 E6 nặng (20%) → `qc_sample.py` gợi ý Release |
 | lo5 | Release | L-NONE (3 E2 + 1 E6 lẻ, sửa từng box) | <QC> | <QC> | | Đáy Car +0,14 m, Cyclist +0,03 m, hệ số 0,956, dịch 0,11 m; mở 6 box: 4 lỗi lẻ đã sửa/xóa, 2 OK |
 | lo6 | Release | L-Z, đã sửa `dz −0,44` | <QC> | <QC> | cảm biến | Trước: đáy Car +0,52 m, Cyclist +0,56 m; P1 mở 4/4 box E2; sau sửa: +0,08 / +0,12 m, script hết cảnh báo |
 
