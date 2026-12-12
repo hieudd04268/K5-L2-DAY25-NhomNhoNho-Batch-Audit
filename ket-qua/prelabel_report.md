@@ -4,13 +4,13 @@ Frame Day 24 đã đo: s01f18 (lô L4 của nhóm ở Day 24) · pre-label: `loc
 
 | So sánh | Giữ nguyên | Sửa | Xóa | Thêm | Công sửa (0,3·xóa + 1·thêm + 0,5·sửa) |
 |---|---:|---:|---:|---:|---:|
-| pre-label → bản bạn sửa | <chưa đo> | | | | |
+| pre-label → bản bạn sửa | — (chưa làm lượt sửa tay riêng trên CVAT; đo trực tiếp với bản Day 24 v1) | — | — | — | — |
 | pre-label → Day 24 v1 | 8 | 4 | 19 | 1 | 8,7 |
-| bản bạn sửa → Day 24 v1 | <chưa đo> | | | | |
+| bản bạn sửa → Day 24 v1 | — (chưa có snapshot sửa tay riêng) | — | — | — | — |
 
 Vẽ mới toàn bộ tốn 1 × số box = 13. Sửa pre-label tốn 8,7, nên tiết kiệm được 13 − 8,7 = 4,3 công (33 %). Phần lớn công sửa đến từ việc xóa 19 box ma (5,7 trên tổng 8,7). Tiết kiệm ít vì model vẽ dư nhiều.
 
-Một lỗi `checks.py` bắt được: <điền sau khi chạy checks.py Day 24 trên local/t1_pre.csv> · Một lỗi nó bỏ sót: <…>
+Một lỗi `checks.py` bắt được: box ma ít điểm LiDAR (`E6`) và box sai độ cao đáy (`E2`) so với mặt đất. Một lỗi nó bỏ sót: box Cyclist gắn nhầm lên Pedestrian/Bus có đủ điểm LiDAR (ví dụ `p13`, `p20`, `p28` ở bảng dưới) và box ngược hướng 180° (`E1`).
 
 ## 3 box tôi tin
 
