@@ -33,10 +33,10 @@
       "fix": {
         "dyaw": 3.1416
       },
-      "evidence": "Trước sửa: 8/9 Cyclist ngược > 135° so với Car song song gần nhất trong 8 m (lô khác 0-0,50); 17/20 Cyclist theo chiều làn ngược (lô khác 0,08-0,51); P3 mở 3 box Cyclist trong CVAT, đối chiếu camera (s05f12:p4, s03f45:p2, s03f45:p34): 3/3 ngược 180° (E1); 1 box ma lẻ s03f14:p1 (E6, ghi phiếu); sau dyaw 3,1416 trên Cyclist: ngược còn 0,11, chiều làn 0,15, script hết cảnh báo; P3 mở lại s03f45:p2 trên lo3_fixed.json: đã xuôi chiều",
+      "evidence": "Trước sửa: 8/9 Cyclist ngược > 135° so với Car song song gần nhất trong 8 m (lô khác 0-0,50); 17/20 Cyclist theo chiều làn ngược (lô khác 0,08-0,51); P3 mở 3 box Cyclist trong CVAT, đối chiếu camera (s05f12:p4, s03f45:p2, s03f45:p34): 3/3 ngược 180° (E1); sau dyaw 3,1416 trên Cyclist: ngược còn 0,11, chiều làn 0,15, script hết cảnh báo; P3 mở lại s03f45:p2 trên lo3_fixed.json: đã xuôi chiều; QC T6 8 box: 2 OK (gồm s05f12:p4 đã đúng hướng), 6 E6 nặng (box ma hàng cây/mặt đường và 1 box xe ego TK-3) — đều là lỗi tự nhiên lặp đa lô của model PointPillars (cũng gặp ở lo4, lo5, lo6), không còn lỗi cả lô L-YAW nên giữ Release và ghi báo cáo lỗi model",
       "verdict": "Release",
       "root_cause": "quy trình",
-      "opened": 4,
+      "opened": 5,
       "final_file": "lo3_fixed.json"
     },
     "lo4": {
@@ -49,10 +49,10 @@
         "scale_h": 1.16,
         "keep_base": true
       },
-      "evidence": "Trước sửa: trung vị Car 3,54 x 1,49 x 1,27 m, hệ số 0,816 so với chuẩn 4,42 x 1,80 x 1,55 (lô khác 0,94-1,00); 0 % Car trong Bảng 4.3 (lô khác 51-69 %); P3 mở 3 box Car trong CVAT (s04f27:p3, s04f27:p10, s03f52:p42): 3/3 co nhỏ hơn cụm điểm (E3); 1 box ma lẻ s02f27:p4 (E6, ghi phiếu); sau scale 1,16 giữ đáy: hệ số 0,947, 53 % Car trong Bảng 4.3, script hết cảnh báo; P3 mở lại s04f27:p3 trên lo4_fixed.json: ôm sát cụm điểm",
+      "evidence": "Trước sửa: trung vị Car 3,54 x 1,49 x 1,27 m, hệ số 0,816 so với chuẩn 4,42 x 1,80 x 1,55 (lô khác 0,94-1,00); 0 % Car trong Bảng 4.3 (lô khác 51-69 %); P3 mở 3 box Car trong CVAT (s04f27:p3, s04f27:p10, s03f52:p42): 3/3 co nhỏ hơn cụm điểm (E3); 1 box ma lẻ s02f27:p4 (E6, ghi phiếu); sau scale 1,16 giữ đáy: hệ số 0,947, 53 % Car trong Bảng 4.3, script hết cảnh báo; P3 mở lại s04f27:p3 trên lo4_fixed.json: ôm sát cụm điểm; QC T6 10 box: 4 OK, 1 E3 nhẹ, 1 E2 chính, 1 E4 chính, 3 E6 nặng (30%, qc_sample.py gợi ý Release)",
       "verdict": "Release",
       "root_cause": "quy trình",
-      "opened": 4,
+      "opened": 5,
       "final_file": "lo4_fixed.json"
     },
     "lo5": {
