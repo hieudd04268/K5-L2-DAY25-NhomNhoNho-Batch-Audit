@@ -1,15 +1,15 @@
 # Quyết định cho 6 batch · Nhóm NhomNhoNho
 
-Seed QC: `random.seed("NhomNhoNho")` · lệnh: `python scripts/qc_sample.py draw data --group NhomNhoNho --fixed ket-qua --out ket-qua/qc.csv` · số box: 60 (lo1 9, lo2 11, lo3 8, lo4 10, lo5 11, lo6 11), rút trên tệp cuối (lo3 = `lo3_fixed.json`, lo4 = `lo4_fixed.json`, lo5 = `lo5_fixed.json`, lo6 = `lo6_fixed.json`, lo1 và lo2 = pre-label gốc).
+Seed QC: `random.seed("NhomNhoNho")` · lệnh: `python scripts/qc_sample.py draw data --group NhomNhoNho --fixed ket-qua --out ket-qua/qc.csv` · số box: 60 (lo1 9, lo2 11, lo3 8, lo4 10, lo5 11, lo6 11), rút trên 6 tệp cuối (`lo1_fixed.json` … `lo6_fixed.json`).
 
 | Batch | Quyết định | Lỗi hàng loạt | Số lỗi `chinh` trong mẫu | Số lỗi `nang` | Nguyên nhân gốc | Số liệu |
 |---|---|---|---|---:|---|---|
-| lo1 | Hold | L-XY (script, chưa mở box) | <QC> | <QC> | cảm biến | Dịch chung (−0,29; +0,28) = 0,40 m, n=192; lô khác 0,04–0,11 m; 0 box mở trong CVAT nên chưa sửa |
-| lo2 | Release | L-NONE | <QC> | <QC> | | Không chỉ số nào vượt ngưỡng; đáy Car +0,08 m, hệ số 1,00, dịch 0,04 m; P3 mở 2/2 box OK |
+| lo1 | Release | L-XY, đã sửa `dx −0,29, dy +0,28` (`lo1_fixed.json`) | 4 | 0 | cảm biến | Trước: dịch chung 0,40 m; sau sửa: 0,11 m, hết cảnh báo; P3 mở 2/2 box vòng 3 OK; QC 9 box: 4 OK, 1 E2 nhẹ, 4 E2 chính lẻ cả hai chiều (hết L-XY) → Release |
+| lo2 | Release | L-NONE (`lo2_fixed.json`) | 2 | 0 | | Không chỉ số nào vượt ngưỡng; P3 mở 2/2 box OK; QC 11 box: 7 OK, 2 E3 nhẹ, 2 E2 chính → `qc_sample.py` gợi ý Release |
 | lo3 | Release | L-YAW Cyclist, đã sửa `dyaw 3,1416` trên Cyclist | 0 | 6 | quy trình | Trước: 8/9 Cyclist ngược Car song song; sau sửa hết cảnh báo `L-YAW`; QC 8 box: 2 OK (hết E1), 6 E6 nặng (box ma hàng cây/mặt đường/xe ego) — lỗi tự nhiên của model gặp đa lô, giữ Release theo luật mục 4 |
 | lo4 | Release | L-SIZE Car, đã sửa `scale 1,16` giữ đáy | 2 | 2 | quy trình | Trước: hệ số Car 0,816, 0 % trong Bảng 4.3; sau sửa: 0,947, 53 %, hết cảnh báo; QC 10 box: 5 OK, 1 E3 nhẹ, 2 chính (E2, E4), 2 E6 nặng (20%) → `qc_sample.py` gợi ý Release |
-| lo5 | Release | L-NONE (3 E2 + 1 E6 lẻ, sửa từng box) | <QC> | <QC> | | Đáy Car +0,14 m, Cyclist +0,03 m, hệ số 0,956, dịch 0,11 m; mở 6 box: 4 lỗi lẻ đã sửa/xóa, 2 OK |
-| lo6 | Release | L-Z, đã sửa `dz −0,44` | <QC> | <QC> | cảm biến | Trước: đáy Car +0,52 m, Cyclist +0,56 m; P1 mở 4/4 box E2; sau sửa: +0,08 / +0,12 m, script hết cảnh báo |
+| lo5 | Release | L-NONE (3 E2 + 1 E6 lẻ, sửa từng box) | 3 | 1 | | Đáy Car +0,14 m, Cyclist +0,03 m, hệ số 0,956, dịch 0,11 m; QC 11 box: 6 OK, 1 E3 nhẹ, 3 E2 chính (27%), 1 E6 nặng (xe ego) → `qc_sample.py` gợi ý Release |
+| lo6 | Release | L-Z, đã sửa `dz −0,44` | 3 | 2 | cảm biến | Trước: đáy Car +0,52 m, Cyclist +0,56 m; sau sửa: +0,08 / +0,12 m, hết cảnh báo; QC 11 box: 6 OK, 1 E2 nhẹ, 3 E2 chính (27%), 2 E6 nặng → `qc_sample.py` gợi ý Release |
 
 Luật quyết định nhóm dùng: giữ luật trong README.
 - Quyết định áp cho tệp cuối (sau sửa).

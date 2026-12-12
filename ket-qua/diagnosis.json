@@ -9,11 +9,11 @@
         "dx": -0.29,
         "dy": 0.28
       },
-      "evidence": "Tâm điểm LiDAR lệch tâm box (-0,29; +0,28) = 0,40 m (n=192), Car (-0,27; +0,24) và Cyclist (-0,16; +0,33) cùng chiều; 5 lô còn lại 0,04-0,11 m; thử sửa: còn 0,11 m; chưa mở box nào trong CVAT (6 lượt ở audit_log đều opened=N), chưa đủ 2 box xác nhận nên chưa sửa",
-      "verdict": "Hold",
+      "evidence": "Trước sửa: tâm điểm LiDAR lệch tâm box (-0,29; +0,28) = 0,40 m (n=192), Car (-0,27; +0,24) và Cyclist (-0,16; +0,33) cùng chiều; 5 lô còn lại 0,04-0,11 m; sau sửa dx -0,29, dy +0,28 (lo1_fixed.json): còn 0,11 m, script hết cảnh báo; P3 mở 2 box vòng 3 (s04f15:p22 từ 200 tăng lên 909 điểm, s03f49:p26 144 điểm): 2/2 OK; QC T6 9 box: 4 OK, 1 E2 nhẹ, 4 E2 chính lẻ rải rác cả hai chiều (+0,41/+0,77 và -0,52/-0,67, không còn lệch XY cả lô) → Release",
+      "verdict": "Release",
       "root_cause": "cảm biến",
-      "opened": 0,
-      "final_file": ""
+      "opened": 2,
+      "final_file": "lo1_fixed.json"
     },
     "lo2": {
       "flag": false,
@@ -24,7 +24,7 @@
       "verdict": "Release",
       "root_cause": "",
       "opened": 2,
-      "final_file": ""
+      "final_file": "lo2_fixed.json"
     },
     "lo3": {
       "flag": true,
